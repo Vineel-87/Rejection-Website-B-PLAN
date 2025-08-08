@@ -32,6 +32,7 @@
         <img id="profile-pic" src="Images/default-avatar.png" alt="Profile" class="w-full h-full rounded-full border-2 border-[#8E44AD] object-cover">
       </div>
       <span id="username" class="text-white font-semibold">Loading...</span>
+      
     </div>
   </div>
 
@@ -43,6 +44,44 @@
         <div class="bg-[#1E1E1E]/50 rounded-xl p-6 border border-[#8E44AD]/20 backdrop-blur-sm">
          <div class="flex justify-between items-center mb-4">
             <h2 class="text-xl font-semibold text-white">Your Activity</h2>
+             <!-- Add this right after the activity graph title -->
+                <div class="flex items-center gap-2">
+                    <button id="prev-date" class="p-1 rounded-full hover:bg-[#8E44AD]/20 disabled:opacity-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M12.707 5.293a1 1 0 010 1.414L9.414 10l3.293 3.293a1 1 0 01-1.414 1.414l-4-4a1 1 0 010-1.414l4-4a1 1 0 011.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    
+                    <select id="date-selector" class="bg-[#1E1E1E]/70 border border-[#8E44AD]/30 text-white text-sm rounded-lg px-3 py-1">
+                        <!-- Options will be populated by JavaScript -->
+                    </select>
+                    
+                    <button id="next-date" class="p-1 rounded-full hover:bg-[#8E44AD]/20 disabled:opacity-50">
+                        <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" viewBox="0 0 20 20" fill="currentColor">
+                            <path fill-rule="evenodd" d="M7.293 14.707a1 1 0 010-1.414L10.586 10 7.293 6.707a1 1 0 011.414-1.414l4 4a1 1 0 010 1.414l-4 4a1 1 0 01-1.414 0z" clip-rule="evenodd" />
+                        </svg>
+                    </button>
+                    
+                    <button id="current-date-btn" class="ml-2 px-3 py-1 bg-[#8E44AD]/20 text-[#8E44AD] text-sm rounded-lg hover:bg-[#8E44AD]/30 disabled:opacity-50">
+                        Today
+                    </button>
+                </div>
+            </div>
+
+              <!--Color label Indicates-->
+              <div id="activity-legend" class="flex justify-center flex-wrap gap-4 mb-4 text-sm">
+                <div class="legend-item flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background-color: #10B981;"></span>Normal (&lt;2h)</div>
+                <div class="legend-item flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background-color: #F59E0B;"></span>Moderate (2–3h)</div>
+                <div class="legend-item flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background-color: #FBBF24;"></span>High (3–5h)</div>
+                <div class="legend-item flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background-color: #EF4444;"></span>Very High (5–6h)</div>
+                <div class="legend-item flex items-center gap-2"><span class="w-3 h-3 rounded-full" style="background-color: #B91C1C;"></span>Excessive (6+h)</div>
+                <button id="refresh-btn" class="refresh-button">
+                   Refresh Data
+                </button>              
+              </div>
+
+              
+
             <div class="flex items-center gap-4">
                 <div class="text-sm text-gray-400">
                 <span id="current-date"></span>
@@ -59,66 +98,91 @@
         
         <!-- Add this right after the Activity Graph Card div -->
         <div class="bg-[#1E1E1E]/50 rounded-xl p-6 border border-[#8E44AD]/20 backdrop-blur-sm mt-6">
-        <details class="group">
+          <details class="group">
+              <summary class="flex items-center justify-between cursor-pointer text-[#AD7BE9] hover:text-[#8E44AD] transition">
+              <h3 class="font-semibold">How to Read This Graph</h3>
+              <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transform group-open:rotate-180 transition" viewBox="0 0 20 20" fill="currentColor">
+                  <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+              </svg>
+              </summary>
+              <div class="mt-4 text-sm text-gray-300 space-y-3">
+              <div class="flex items-start gap-3">
+                  <div class="mt-1 w-3 h-3 rounded-full bg-[#8E44AD] flex-shrink-0"></div>
+                  <p><strong class="text-white">Line Graph</strong> shows your activity minutes per hour throughout the day</p>
+              </div>
+              <div class="flex items-start gap-3">
+                  <div class="mt-1 w-3 h-3 rounded-full bg-[#8E44AD]/20 flex-shrink-0"></div>
+                  <p><strong class="text-white">Shaded Area</strong> under the line represents total active time</p>
+              </div>
+              <div class="flex items-start gap-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-1 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  </svg>
+                  <p><strong class="text-white">X-Axis (Bottom):</strong> Time of day in 1-hour increments (e.g., 9AM, 2PM)</p>
+              </div>
+              <div class="flex items-start gap-3">
+                  <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-1 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
+                  </svg>
+                  <p><strong class="text-white">Y-Axis (Left):</strong> Active minutes per hour (0-60 minutes scale)</p>
+              </div>
+              <div class="pt-2 border-t border-[#8E44AD]/20">
+                  <p><strong class="text-white">Key Patterns to Observe:</strong></p>
+                  <ul class="list-disc pl-5 space-y-1 mt-2">
+                  <li><strong>Peaks:</strong> Hours with highest activity (potential focus periods)</li>
+                  <li><strong>Valleys:</strong> Hours with lowest activity (potential breaks)</li>
+                  <li><strong>Consistency:</strong> Steady patterns vs. erratic changes</li>
+                  <li><strong>Color Changes:</strong> Shifts indicate cumulative usage levels</li>
+                  </ul>
+              </div>
+              </div>
+          </details>
+      </div>
+
+      <div class="bg-[#1E1E1E]/50 rounded-xl p-6 border border-[#8E44AD]/20 backdrop-blur-sm mt-6">
+        <h3 class="text-xl font-semibold text-white mb-4">Daily Activity Breakdown</h3>
+        <p class="text-sm text-gray-400 mb-6">Your activity history with color-coded usage levels</p>
+        
+        <details class="group mb-6">
             <summary class="flex items-center justify-between cursor-pointer text-[#AD7BE9] hover:text-[#8E44AD] transition">
-            <h3 class="font-semibold">How to Read This Graph</h3>
-            <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 transform group-open:rotate-180 transition" viewBox="0 0 20 20" fill="currentColor">
-                <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
-            </svg>
+                <h4 class="text-sm font-semibold">How to Read This Breakdown</h4>
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 transform group-open:rotate-180 transition" viewBox="0 0 20 20" fill="currentColor">
+                    <path fill-rule="evenodd" d="M5.293 7.293a1 1 0 011.414 0L10 10.586l3.293-3.293a1 1 0 111.414 1.414l-4 4a1 1 0 01-1.414 0l-4-4a1 1 0 010-1.414z" clip-rule="evenodd" />
+                </svg>
             </summary>
             <div class="mt-4 text-sm text-gray-300 space-y-3">
-            <div class="flex items-start gap-3">
-                <div class="mt-1 w-3 h-3 rounded-full bg-[#8E44AD] flex-shrink-0"></div>
-                <p><strong class="text-white">Purple Line</strong> shows your activity level throughout the day</p>
-            </div>
-            <div class="flex items-start gap-3">
-                <div class="mt-1 w-3 h-3 rounded-full bg-[#8E44AD]/20 flex-shrink-0"></div>
-                <p><strong class="text-white">Shaded Area</strong> represents total active time</p>
-            </div>
-            <div class="flex items-start gap-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-1 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                </svg>
-                <p><strong class="text-white">X-Axis (Bottom):</strong> Time of day (e.g. 9AM, 2PM)</p>
-            </div>
-            <div class="flex items-start gap-3">
-                <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4 mt-1 text-white flex-shrink-0" fill="none" viewBox="0 0 24 24" stroke="currentColor">
-                <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M7 16V4m0 0L3 8m4-4l4 4m6 0v12m0 0l4-4m-4 4l-4-4" />
-                </svg>
-                <p><strong class="text-white">Y-Axis (Left):</strong> Active minutes per hour</p>
-            </div>
-            <div class="pt-2 border-t border-[#8E44AD]/20">
-                <p><strong class="text-white">Reading Trends:</strong></p>
-                <ul class="list-disc pl-5 space-y-1 mt-2">
-                <li><strong>Peaks:</strong> High activity periods</li>
-                <li><strong>Valleys:</strong> Low activity/breaks</li>
-                <li><strong>Steep slopes:</strong> Rapid changes in activity</li>
-                </ul>
-            </div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-3 h-3 rounded-full bg-[#10B981] flex-shrink-0"></div>
+                    <p><strong class="text-white">Green:</strong> Normal usage (less than 2 cumulative hours)</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-3 h-3 rounded-full bg-[#F59E0B] flex-shrink-0"></div>
+                    <p><strong class="text-white">Orange:</strong> Moderate usage (2-3 cumulative hours)</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-3 h-3 rounded-full bg-[#FBBF24] flex-shrink-0"></div>
+                    <p><strong class="text-white">Yellow:</strong> High usage (3-5 cumulative hours)</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-3 h-3 rounded-full bg-[#EF4444] flex-shrink-0"></div>
+                    <p><strong class="text-white">Red:</strong> Very high usage (5-6 cumulative hours)</p>
+                </div>
+                <div class="flex items-start gap-3">
+                    <div class="mt-1 w-3 h-3 rounded-full bg-[#B91C1C] flex-shrink-0"></div>
+                    <p><strong class="text-white">Dark Red:</strong> Excessive usage (6+ cumulative hours)</p>
+                </div>
+                <div class="pt-2 border-t border-[#8E44AD]/20 text-xs">
+                    <p><strong>Note:</strong> Colors are based on your <em>cumulative</em> usage throughout the day, not just individual hour totals.</p>
+                </div>
             </div>
         </details>
-      </div>
-      
-      <div class="bg-[#1E1E1E]/50 rounded-xl p-6 border border-[#8E44AD]/20 backdrop-blur-sm mt-6">
-          <h3 class="text-xl font-semibold text-white mb-4">Activity History</h3>
-          
-          <div class="overflow-x-auto">
-            <table class="w-full">
-              <thead>
-                <tr class="text-left text-gray-400 border-b border-[#8E44AD]/20">
-                  <th class="pb-2">Date</th>
-                  <th class="pb-2">Total Time</th>
-                  <th class="pb-2">Status</th>
-                </tr>
-              </thead>
-              <tbody id="activity-history">
-                <!-- History items will be inserted here -->
-              </tbody>
-            </table>
-          </div>
-        </div>            
-      </div>
+        
+        <div id="activity-history" class="activity-history-container">
+            <!-- Activity cards will be inserted here -->
+        </div>
+    </div>          
     </div>
+   </div>
   </div>
 
   <!-- Page Loader -->

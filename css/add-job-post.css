@@ -1,0 +1,245 @@
+/* Base styles */
+main {
+  transition: all 0.3s ease;
+}
+
+.container {
+  max-width: 1200px;
+  margin: 0 auto;
+  padding: 0 1rem;
+}
+
+/* Form elements */
+input, textarea, button, select {
+  transition: all 0.2s ease;
+}
+
+input:focus, 
+textarea:focus,
+select:focus {
+  box-shadow: 0 0 0 2px rgba(142, 68, 173, 0.5);
+  outline: none;
+}
+
+/* Error states */
+.border-red-500 {
+  border-color: #ef4444 !important;
+  animation: shake 0.3s;
+}
+
+.text-red-400 {
+  color: #f87171;
+}
+
+.error-message {
+  margin-top: 0.5rem;
+  line-height: 1.4;
+  font-size: 0.75rem;
+}
+
+@keyframes shake {
+  0%, 100% { transform: translateX(0); }
+  20%, 60% { transform: translateX(-4px); }
+  40%, 80% { transform: translateX(4px); }
+}
+
+/* Company logo styles */
+#company-logo-preview {
+  transition: all 0.3s ease;
+  object-fit: contain;
+}
+
+#logo-placeholder {
+  transition: all 0.3s ease;
+}
+
+.upload-button {
+  transition: all 0.2s ease;
+}
+
+.upload-button:hover {
+  background-color: rgba(142, 68, 173, 0.3) !important;
+}
+
+/* Button styles */
+.cancel-button {
+  transition: all 0.2s ease;
+}
+
+.cancel-button:hover {
+  background-color: rgba(142, 68, 173, 0.1);
+}
+
+.submit-button {
+  transition: all 0.2s ease;
+}
+
+.submit-button:hover {
+  background-color: rgba(142, 68, 173, 0.8);
+  transform: translateY(-1px);
+}
+
+/* Work-site Section - Improved Styles */
+#work-site-dropdown {
+  background: #2A2A2A;
+  border: 1px solid #8E44AD;
+  border-radius: 8px;
+  padding: 12px;
+  margin-top: 8px;
+  box-shadow: 0 4px 12px rgba(0, 0, 0, 0.1);
+  max-height: 300px;
+  overflow-y: auto;
+  z-index: 20;
+}
+
+.work-site-option-container {
+  display: flex;
+  align-items: center;
+  padding: 8px 12px;
+  border-radius: 6px;
+  background: rgba(142, 68, 173, 0.1);
+  margin-bottom: 8px;
+  transition: all 0.2s ease;
+  cursor: pointer;
+}
+
+.work-site-option-container:hover {
+  background: rgba(142, 68, 173, 0.2);
+}
+
+.work-site-option {
+  width: 18px;
+  height: 18px;
+  margin-right: 10px;
+  accent-color: #8E44AD;
+  cursor: pointer;
+}
+
+.work-site-label {
+  font-size: 14px;
+  color: white;
+  cursor: pointer;
+  flex-grow: 1;
+}
+
+#clear-work-site {
+  background: transparent;
+  border: none;
+  color: #8E44AD;
+  font-size: 12px;
+  padding: 4px 8px;
+  border-radius: 4px;
+  margin-bottom: 8px;
+  cursor: pointer;
+  transition: all 0.2s ease;
+}
+
+#clear-work-site:hover {
+  background: rgba(142, 68, 173, 0.2);
+}
+
+#work-site-input {
+  cursor: pointer;
+  background: #1E1E1E;
+  border: 1px solid #8E44AD;
+  color: white;
+}
+
+.walkin-icon {
+  margin-right: 8px;
+  font-size: 16px;
+}
+
+/* Scrollbar styles */
+#work-site-dropdown::-webkit-scrollbar {
+  width: 6px;
+}
+
+#work-site-dropdown::-webkit-scrollbar-track {
+  background: #1E1E1E;
+  border-radius: 10px;
+}
+
+#work-site-dropdown::-webkit-scrollbar-thumb {
+  background: #8E44AD;
+  border-radius: 10px;
+}
+
+/* Responsive styles */
+@media (max-width: 640px) {
+  .container {
+    padding: 0 0.5rem;
+  }
+  
+  input, textarea, select {
+    width: 100%;
+  }
+  
+  .form-actions {
+    flex-direction: column;
+    gap: 0.5rem;
+  }
+  
+  .form-actions button {
+    width: 100%;
+  }
+
+  #work-site-dropdown {
+    width: 100%;
+    max-height: 200px;
+  }
+  
+  .work-site-option-container {
+    padding: 6px 10px;
+  }
+}
+
+/* Additional utility styles */
+.hidden {
+  display: none !important;
+}
+
+.border-b {
+  border-bottom-width: 1px;
+}
+
+.border-t {
+  border-top-width: 1px;
+}
+
+.rounded-lg {
+  border-radius: 0.5rem;
+}
+
+.shadow-lg {
+  box-shadow: 0 10px 15px -3px rgba(0, 0, 0, 0.1), 0 4px 6px -2px rgba(0, 0, 0, 0.05);
+}
+
+.object-cover {
+  object-fit: cover;
+}
+
+.object-contain {
+  object-fit: contain;
+}
+
+.transition {
+  transition-property: background-color, border-color, color, fill, stroke, opacity, box-shadow, transform;
+  transition-timing-function: cubic-bezier(0.4, 0, 0.2, 1);
+  transition-duration: 150ms;
+}
+
+.duration-200 {
+  transition-duration: 200ms;
+}
+
+#job-description {
+  min-height: 150px;
+  resize: vertical;
+}
+
+/* Character counter styles */
+#description-counter {
+  color: #8E44AD;
+  font-weight: 600;
+}

@@ -88,7 +88,7 @@ document.addEventListener("DOMContentLoaded", async () => {
         if (profileEmail && profileEmail !== currentUserEmail) {
           // Viewing someone else's profile
           disableEditingFeatures();
-          await loadOtherProfileInfo(profileEmail);
+          const profile = await loadOtherProfileInfo(profileEmail);
           await checkFriendStatus(profileEmail);
           
           // Always show message and block buttons for other profiles
@@ -98,15 +98,40 @@ document.addEventListener("DOMContentLoaded", async () => {
           if (elements.friendButtons.blockBtn) {
             elements.friendButtons.blockBtn.classList.remove('hidden');
           }
+
+          // Track profile view if viewing someone else's profile
+          if (profileEmail && profileEmail !== currentUserEmail) {
+            try {
+              const profile = await fetchWithAuth(`${API_BASE_URL}/api/user/by-email/${encodeURIComponent(profileEmail)}`);
+              await fetchWithAuth(`${API_BASE_URL}/api/user/track-view/${profile.id}`, {
+                method: 'POST'
+              });
+            } catch (error) {
+              console.error("Error tracking profile view:", error);
+            }
+          }
           
           // Setup friend button handlers
           setupFriendButtonHandlers();
+          
+          // Load mutual connections after profile is loaded
+          if (profile && profile.id) {
+            await fetchAndDisplayMutualConnections(profile.id);
+          }
         } else {
           // Viewing own profile
           hideAllFriendButtons();
-          await loadProfileInfo();
+          const profile = await loadProfileInfo();
           setupEditListeners();
+          
+          // No mutual connections for own profile, ensure container is hidden
+          const mutualConnectionsContainer = document.getElementById('mutual-connections-container');
+          if (mutualConnectionsContainer) {
+             mutualConnectionsContainer.style.display = 'none';
+          }
         }
+
+          
       } catch (error) {
         console.error("Initialization error:", error);
         showError("Failed to initialize profile");
@@ -921,9 +946,10 @@ function showAlert(message, type = "info") {
 }
 
 function getProfileImageUrl(profile) {
-  return profile.avatar 
-    ? `${API_BASE_URL}${profile.avatar}?t=${Date.now()}`
-    : `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName(profile))}&background=random`;
+  if (profile.avatar && !profile.avatar.startsWith('http')) {
+    return `${API_BASE_URL}${profile.avatar}?t=${Date.now()}`;
+  }
+  return profile.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(getDisplayName(profile))}&background=random&length=1&size=128`;
 }
 
 function getDisplayName(profile) {

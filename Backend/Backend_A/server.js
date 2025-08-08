@@ -829,6 +829,7 @@ app.get("/api/user/friends", authenticateToken, async (req, res) => {
         u.name, 
         u.avatar,
         up.bio,
+        up.dob,
         f.created_at,
         f.updated_at as connected_at
       FROM friends f
@@ -844,156 +845,6 @@ app.get("/api/user/friends", authenticateToken, async (req, res) => {
   } catch (error) {
     console.error("Friends list error:", error);
     res.status(500).json({ message: "Failed to fetch friends list" });
-  } finally {
-    if (connection) await connection.release();
-  }
-});
-
-// Job Posts Endpoints
-// Get all job posts
-app.get("/api/job-posts", authenticateToken, async (req, res) => {
-  let connection;
-  try {
-    connection = await pool.getConnection();
-    const [rows] = await connection.query(`
-      SELECT 
-        id, userId, username, userAvatar, jobLink, 
-        datePosted, company, description, skills, 
-        location, lastDate, experience, workMode, 
-        status, timestamp
-      FROM job_posts 
-      ORDER BY timestamp DESC
-      LIMIT 100
-    `);
-
-    res.status(200).json(
-      rows.map(post => ({
-        ...post,
-        skills: parseSkills(post.skills),
-        datePosted: formatDate(post.datePosted),
-        lastDate: formatDate(post.lastDate)
-      }))
-    );
-  } catch (error) {
-    console.error("GET /api/job-posts error:", error);
-    res.status(500).json({ 
-      message: "Failed to fetch job posts",
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined
-    });
-  } finally {
-    if (connection) await connection.release();
-  }
-});
-
-// Create job post
-app.post("/api/job-posts", authenticateToken, async (req, res) => {
-  const requiredFields = [
-    'jobLink', 'company', 'description', 
-    'location', 'experience', 'workMode'
-  ];
-  const missingFields = requiredFields.filter(field => !req.body[field]);
-  
-  if (missingFields.length > 0) {
-    return res.status(400).json({ 
-      message: "Missing required fields",
-      missingFields 
-    });
-  }
-
-  let connection;
-  try {
-    connection = await pool.getConnection();
-    
-    // Get user info
-    const [users] = await connection.query(
-      "SELECT id, email, name FROM users WHERE id = ?",
-      [req.user.userId]
-    );
-    
-    if (users.length === 0) {
-      return res.status(404).json({ message: "User not found" });
-    }
-
-    const user = users[0];
-    const username = user.name || user.email.split('@')[0];
-    const userAvatar = `https://ui-avatars.com/api/?name=${encodeURIComponent(username)}&background=random`;
-
-    // Process skills
-    const skills = Array.isArray(req.body.skills) ? req.body.skills : [];
-    
-    // Set dates
-    const datePosted = req.body.datePosted || new Date().toISOString().split('T')[0];
-    const lastDate = req.body.lastDate || 
-                   new Date(Date.now() + 30 * 24 * 60 * 60 * 1000).toISOString().split('T')[0];
-
-    // Create job post
-    const [result] = await connection.query(
-      `INSERT INTO job_posts 
-       (userId, username, userAvatar, jobLink, datePosted, company, 
-        description, skills, location, lastDate, experience, workMode)
-       VALUES (?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?, ?)`,
-      [
-        req.user.userId,
-        username,
-        userAvatar,
-        req.body.jobLink,
-        datePosted,
-        req.body.company,
-        req.body.description,
-        JSON.stringify(skills),
-        req.body.location,
-        lastDate,
-        req.body.experience,
-        req.body.workMode
-      ]
-    );
-
-    res.status(201).json({ 
-      message: "Job post created successfully",
-      postId: result.insertId
-    });
-  } catch (error) {
-    console.error("POST /api/job-posts error:", error);
-    res.status(500).json({ 
-      message: "Failed to create job post",
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined
-    });
-  } finally {
-    if (connection) await connection.release();
-  }
-});
-
-// Delete job post
-app.delete("/api/job-posts/:id", authenticateToken, async (req, res) => {
-  let connection;
-  try {
-    connection = await pool.getConnection();
-    
-    // Verify post exists and belongs to user
-    const [existing] = await connection.query(
-      "SELECT id FROM job_posts WHERE id = ? AND userId = ?",
-      [req.params.id, req.user.userId]
-    );
-    
-    if (existing.length === 0) {
-      return res.status(404).json({ message: "Job post not found or unauthorized" });
-    }
-
-    // Delete post
-    await connection.query(
-      "DELETE FROM job_posts WHERE id = ?",
-      [req.params.id]
-    );
-
-    res.status(200).json({ 
-      message: "Job post deleted successfully"
-    });
-  } catch (error) {
-    console.error(`DELETE /api/job-posts/${req.params.id} error:`, error);
-    res.status(500).json({ 
-      message: "Failed to delete job post",
-      error: process.env.NODE_ENV === 'development' ? error.message : undefined
-    });
   } finally {
     if (connection) await connection.release();
   }
@@ -1499,199 +1350,281 @@ app.post("/api/user/bookmark", authenticateToken, async (req, res) => {
   }
 });
 
-// Activity tracking endpoints
-app.post("/api/activity/start", authenticateToken, async (req, res) => {
-    let connection;
-    try {
-        connection = await pool.getConnection();
-        
-        // End any existing active session
-        await connection.query(
-            "UPDATE user_activity SET end_time = CURRENT_TIMESTAMP WHERE user_id = ? AND end_time IS NULL",
-            [req.user.userId]
-        );
-        
-        // Start new session with UUID
-        const [result] = await connection.query(
-            "INSERT INTO user_activity (id, user_id) VALUES (UUID(), ?)",
-            [req.user.userId]
-        );
-        
-        // Get the inserted session ID
-        const [session] = await connection.query(
-            "SELECT id FROM user_activity WHERE user_id = ? ORDER BY start_time DESC LIMIT 1",
-            [req.user.userId]
-        );
-        
-        res.status(200).json({ sessionId: session[0].id });
-    } catch (error) {
-        console.error("Activity start error:", error);
-        res.status(500).json({ message: "Failed to start activity tracking" });
-    } finally {
-        if (connection) await connection.release();
-    }
+
+// Get a specific user's friends list
+app.get("/api/user/:targetUserId/friends", authenticateToken, async (req, res) => {
+  const { targetUserId } = req.params; // Get ID from URL parameter
+
+  let connection;
+  try {
+    connection = await pool.getConnection();
+
+    // Query for all accepted friends of the targetUserId
+    const [friends] = await connection.query(
+      `SELECT 
+         u.id, 
+         u.email, 
+         u.name, 
+         u.avatar, 
+         up.bio 
+       FROM friends f
+       JOIN users u ON (f.user_id = ? AND f.friend_id = u.id) OR (f.friend_id = ? AND f.user_id = u.id)
+       LEFT JOIN user_profiles up ON u.id = up.user_id
+       WHERE f.status = 'accepted' AND (f.user_id = ? OR f.friend_id = ?)
+       ORDER BY u.name ASC`,
+      [targetUserId, targetUserId, targetUserId, targetUserId]
+    );
+
+    // Filter out the target user themselves from their own friend list if they appear
+    const filteredFriends = friends.filter(friend => friend.id !== parseInt(targetUserId));
+
+    res.status(200).json({ friends: filteredFriends.map(friend => ({
+      id: friend.id,
+      email: friend.email,
+      name: friend.name,
+      avatar: friend.avatar || `https://ui-avatars.com/api/?name=${encodeURIComponent(friend.name || friend.email.split('@')[0])}&background=random`,
+      bio: friend.bio
+    })) });
+
+  } catch (error) {
+    console.error("Error fetching user friends:", error);
+    res.status(500).json({ message: "Failed to fetch user friends" });
+  } finally {
+    if (connection) await connection.release();
+  }
 });
 
-
-app.post("/api/activity/end", authenticateToken, async (req, res) => {
-    const { sessionId } = req.body;
-    let connection;
-    try {
-        connection = await pool.getConnection();
-        
-        await connection.query(
-            `UPDATE user_activity 
-             SET end_time = CURRENT_TIMESTAMP,
-                 duration_seconds = TIMESTAMPDIFF(SECOND, start_time, CURRENT_TIMESTAMP)
-             WHERE id = ? AND user_id = ?`,
-            [sessionId, req.user.userId]
-        );
-        
-        res.status(200).json({ message: "Session ended" });
-    } catch (error) {
-        console.error("Activity end error:", error);
-        res.status(500).json({ message: "Failed to end activity tracking" });
-    } finally {
-        if (connection) await connection.release();
-    }
+// Add this endpoint to server.js
+app.get("/api/user/profile-views", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    
+    // Get profile views with user info and friend status
+    const [views] = await connection.query(`
+      SELECT 
+        pv.viewer_id,
+        pv.view_count,
+        pv.last_viewed,
+        u.email,
+        u.name,
+        u.avatar,
+        up.bio,
+        up.dob,
+        CASE 
+          WHEN f.status = 'accepted' THEN TRUE
+          ELSE FALSE
+        END as is_friend,
+        CASE 
+          WHEN f.status = 'pending' AND f.user_id = ? THEN TRUE
+          ELSE FALSE
+        END as request_sent
+      FROM profile_views pv
+      JOIN users u ON pv.viewer_id = u.id
+      LEFT JOIN user_profiles up ON u.id = up.user_id
+      LEFT JOIN friends f ON (f.user_id = ? AND f.friend_id = u.id) OR (f.friend_id = ? AND f.user_id = u.id)
+      WHERE pv.viewed_id = ?
+      ORDER BY pv.last_viewed DESC
+    `, [req.user.userId, req.user.userId, req.user.userId, req.user.userId]);
+    
+    res.status(200).json(views);
+  } catch (error) {
+    console.error("Profile views error:", error);
+    res.status(500).json({ message: "Failed to fetch profile views" });
+  } finally {
+    if (connection) await connection.release();
+  }
 });
 
-app.post("/api/activity/heartbeat", authenticateToken, async (req, res) => {
-    const { sessionId } = req.body;
-    let connection;
-    try {
-        connection = await pool.getConnection();
-        
-        // Just update the end time to keep session active
-        await connection.query(
-            `UPDATE user_activity 
-             SET end_time = CURRENT_TIMESTAMP,
-                 duration_seconds = TIMESTAMPDIFF(SECOND, start_time, CURRENT_TIMESTAMP)
-             WHERE id = ? AND user_id = ? AND end_time IS NULL`,
-            [sessionId, req.user.userId]
-        );
-        
-        res.status(200).json({ message: "Heartbeat received" });
-    } catch (error) {
-        console.error("Activity heartbeat error:", error);
-        res.status(500).json({ message: "Failed to update activity" });
-    } finally {
-        if (connection) await connection.release();
+// Add this endpoint to server.js to track profile views
+app.post("/api/user/track-view/:userId", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    const viewedId = req.params.userId;
+    const viewerId = req.user.userId;
+
+    // Don't track if user is viewing their own profile
+    if (viewedId === viewerId) {
+      return res.status(200).json({ message: "Self-view not tracked" });
     }
+
+    // Check if view already exists
+    const [existing] = await connection.query(
+      "SELECT id FROM profile_views WHERE viewer_id = ? AND viewed_id = ?",
+      [viewerId, viewedId]
+    );
+
+    if (existing.length > 0) {
+      // Update existing view count and timestamp
+      await connection.query(
+        "UPDATE profile_views SET view_count = view_count + 1, last_viewed = CURRENT_TIMESTAMP WHERE viewer_id = ? AND viewed_id = ?",
+        [viewerId, viewedId]
+      );
+    } else {
+      // Create new view record
+      await connection.query(
+        "INSERT INTO profile_views (viewer_id, viewed_id) VALUES (?, ?)",
+        [viewerId, viewedId]
+      );
+    }
+
+    res.status(200).json({ message: "View tracked" });
+  } catch (error) {
+    console.error("Profile view tracking error:", error);
+    res.status(500).json({ message: "Failed to track profile view" });
+  } finally {
+    if (connection) await connection.release();
+  }
 });
 
-// Update the activity/today endpoint to handle cases where duration_seconds might be NULL
-// Update the activity/today endpoint to ensure it returns proper data
-app.get("/api/activity/today", authenticateToken, async (req, res) => {
-    let connection;
-    try {
-        connection = await pool.getConnection();
-        
-        // Get total time today
-        const [totalResult] = await connection.query(
-            `SELECT COALESCE(SUM(duration_seconds), 0) as totalSeconds
-             FROM user_activity
-             WHERE user_id = ? AND DATE(start_time) = CURDATE()`,
-            [req.user.userId]
-        );
-        
-        // Get hourly breakdown - improved query to handle gaps
-        const [hourlyResult] = await connection.query(
-            `SELECT 
-                HOUR(start_time) as hour,
-                COALESCE(SUM(duration_seconds), 0) as seconds
-             FROM user_activity
-             WHERE user_id = ? AND DATE(start_time) = CURDATE()
-             GROUP BY HOUR(start_time)
-             ORDER BY hour`,
-            [req.user.userId]
-        );
-        
-        // Create a complete 24-hour array with 0 for missing hours
-        const completeHourlyData = Array.from({ length: 24 }, (_, i) => {
-            const hourData = hourlyResult.find(item => item.hour === i);
-            return {
-                hour: i,
-                seconds: hourData ? hourData.seconds : 0
-            };
-        });
-        
-        res.status(200).json({
-            totalSeconds: totalResult[0].totalSeconds,
-            hourlyData: completeHourlyData
-        });
-    } catch (error) {
-        console.error("Activity data error:", error);
-        res.status(500).json({ message: "Failed to get activity data" });
-    } finally {
-        if (connection) await connection.release();
-    }
+// Track login
+app.post("/api/user/track-login", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    
+    // Generate a unique session token
+    const sessionToken = crypto.randomBytes(32).toString('hex');
+    
+    // Create a new session record
+    await connection.query(
+      "INSERT INTO user_sessions (user_id, session_token) VALUES (?, ?)",
+      [req.user.userId, sessionToken]
+    );
+    
+    // Create initial activity record
+    await connection.query(
+      "INSERT INTO user_activity (user_id, session_id) VALUES (?, (SELECT id FROM user_sessions WHERE session_token = ?))",
+      [req.user.userId, sessionToken]
+    );
+    
+    res.status(200).json({ 
+      message: "Login tracked",
+      session_token: sessionToken
+    });
+  } catch (error) {
+    console.error("Login tracking error:", error);
+    res.status(500).json({ message: "Failed to track login" });
+  } finally {
+    if (connection) await connection.release();
+  }
 });
 
-// Add this route to server2.js
-app.get('/api/v2/activity/data', authenticateToken, async (req, res) => {
-    const { range, date } = req.query;
-    const userId = req.user.userId;
-
-    try {
-        let query;
-        let params = [userId];
-        
-        if (range === 'day') {
-            query = `
-                SELECT HOUR(start_time) as hour, 
-                       SUM(duration_seconds) as seconds
-                FROM user_activity
-                WHERE user_id = ? AND DATE(start_time) = ?
-                GROUP BY HOUR(start_time)
-                ORDER BY hour
-            `;
-            params.push(date);
-        } else if (range === 'week') {
-            query = `
-                SELECT DATE(start_time) as date,
-                       SUM(duration_seconds) as seconds
-                FROM user_activity
-                WHERE user_id = ? AND YEARWEEK(start_time, 1) = YEARWEEK(?, 1)
-                GROUP BY DATE(start_time)
-                ORDER BY date
-            `;
-            params.push(date);
-        } else if (range === 'month') {
-            query = `
-                SELECT WEEK(start_time, 1) as week,
-                       SUM(duration_seconds) as seconds
-                FROM user_activity
-                WHERE user_id = ? AND YEAR(start_time) = YEAR(?) AND MONTH(start_time) = MONTH(?)
-                GROUP BY WEEK(start_time, 1)
-                ORDER BY week
-            `;
-            params.push(date, date);
-        } else { // year
-            query = `
-                SELECT MONTH(start_time) as month,
-                       SUM(duration_seconds) as seconds
-                FROM user_activity
-                WHERE user_id = ? AND YEAR(start_time) = YEAR(?)
-                GROUP BY MONTH(start_time)
-                ORDER BY month
-            `;
-            params.push(date);
-        }
-
-        const connection = await pool.getConnection();
-        const [results] = await connection.query(query, params);
-        connection.release();
-
-        res.json({
-            hourlyData: results,
-            totalSeconds: results.reduce((sum, item) => sum + (item.seconds || 0), 0)
-        });
-    } catch (error) {
-        console.error("Activity data error:", error);
-        res.status(500).json({ message: "Failed to fetch activity data" });
-    }
+// Add this endpoint to track user logouts
+app.post("/api/user/track-logout", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    
+    // Update the most recent session with logout time
+    await connection.query(
+      `UPDATE user_sessions 
+       SET logout_time = CURRENT_TIMESTAMP 
+       WHERE user_id = ? AND logout_time IS NULL
+       ORDER BY login_time DESC LIMIT 1`,
+      [req.user.userId]
+    );
+    
+    res.status(200).json({ message: "Logout tracked" });
+  } catch (error) {
+    console.error("Logout tracking error:", error);
+    res.status(500).json({ message: "Failed to track logout" });
+  } finally {
+    if (connection) await connection.release();
+  }
 });
+
+// Add this endpoint to server.js
+app.post("/api/user/update-activity", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    
+    // Get current session ID
+    const [sessions] = await connection.query(
+      `SELECT id FROM user_sessions 
+       WHERE user_id = ? AND logout_time IS NULL
+       ORDER BY login_time DESC LIMIT 1`,
+      [req.user.userId]
+    );
+    
+    if (sessions.length === 0) {
+      return res.status(400).json({ message: "No active session found" });
+    }
+    
+    const sessionId = sessions[0].id;
+    
+    // Update activity record with session reference
+    await connection.query(`
+      INSERT INTO user_activity (user_id, session_id, last_active)
+      VALUES (?, ?, CURRENT_TIMESTAMP)
+      ON DUPLICATE KEY UPDATE last_active = CURRENT_TIMESTAMP
+    `, [req.user.userId, sessionId]);
+    
+    // Also update the current session's last activity
+    await connection.query(`
+      UPDATE user_sessions 
+      SET last_activity = CURRENT_TIMESTAMP
+      WHERE id = ?
+    `, [sessionId]);
+    
+    res.status(200).json({ message: "Activity updated" });
+  } catch (error) {
+    console.error("Activity update error:", error);
+    res.status(500).json({ message: "Failed to update activity" });
+  } finally {
+    if (connection) await connection.release();
+  }
+});
+
+// Get user activity
+app.get("/api/user/:userId/activity", authenticateToken, async (req, res) => {
+  let connection;
+  try {
+    connection = await pool.getConnection();
+    
+    // Get the most recent activity with session info
+    const [activity] = await connection.query(`
+      SELECT 
+        ua.last_active,
+        us.last_activity as session_activity,
+        us.logout_time,
+        TIMESTAMPDIFF(SECOND, us.login_time, COALESCE(us.logout_time, NOW())) as duration_seconds,
+        (us.logout_time IS NULL AND TIMESTAMPDIFF(MINUTE, ua.last_active, NOW()) <= 5) as is_online
+      FROM user_activity ua
+      JOIN user_sessions us ON us.id = ua.session_id
+      WHERE ua.user_id = ?
+      ORDER BY ua.last_active DESC
+      LIMIT 1
+    `, [req.params.userId]);
+    
+    if (activity.length === 0) {
+      return res.status(200).json({
+        last_active: new Date().toISOString(),
+        duration_seconds: 0,
+        is_online: false
+      });
+    }
+    
+    const result = activity[0];
+    res.status(200).json({
+      last_active: result.last_active,
+      duration_seconds: result.duration_seconds || 0,
+      is_online: Boolean(result.is_online)
+    });
+  } catch (error) {
+    console.error("Activity fetch error:", error);
+    res.status(200).json({
+      last_active: new Date().toISOString(),
+      duration_seconds: 0,
+      is_online: false
+    });
+  } finally {
+    if (connection) await connection.release();
+  }
+});
+
 
 // Error Handling Middleware
 app.use((err, req, res, next) => {
@@ -1712,9 +1645,6 @@ app.use((req, res) => {
       "POST /api/login",
       "GET /api/user",
       "PUT /api/user",
-      "GET /api/job-posts",
-      "POST /api/job-posts",
-      "DELETE /api/job-posts/:id"
     ]
   });
 });

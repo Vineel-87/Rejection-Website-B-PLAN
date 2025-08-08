@@ -1,0 +1,285 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Add Job Post | Rejection</title>
+  <link rel="stylesheet" href="css/add-job-post.css" />
+  <link rel="icon" href="Images/reorganization.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+</head>
+
+<body class="bg-[#1E1E1E] text-white min-h-screen flex flex-col font-[Poppins]">
+  <!-- Background header bar -->
+  <div class="fixed top-0 left-0 w-full h-16 bg-[#1E1E1E]/90 backdrop-blur-sm z-30 border-b border-[#8E44AD]/30">
+    <div class="flex items-center justify-between h-full px-6">
+      <!-- Left side - Back button and Brand name -->
+      <div class="flex items-center gap-4">
+        <a href="job-link.html" class="text-[#8E44AD] hover:text-white transition duration-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </a>
+        <h1 class="text-4xl font-extrabold text-[#8E44AD] drop-shadow-md" style="font-family: 'Great Vibes', cursive;">
+          Rejection
+        </h1>
+      </div>
+    </div>
+  </div>
+
+  <!-- Main content area -->
+  <main class="flex-1 pt-16">
+    <div class="container mx-auto p-4">
+      <!-- Job Post Form Container -->
+      <div class="max-w-3xl mx-auto bg-[#2A2A2A] rounded-lg shadow-lg overflow-hidden border border-[#8E44AD]/30">
+        <!-- Form Header -->
+        <div class="bg-[#8E44AD]/10 p-4 border-b border-[#8E44AD]/30">
+          <h2 class="text-xl font-semibold text-white">Create New Job Post</h2>
+        </div>
+        
+        <!-- Form Content -->
+        <form class="p-6">
+          <!-- Poster Info -->
+          <div class="flex items-center gap-4 mb-6 pb-6 border-b border-[#8E44AD]/20">
+            <img id="poster-avatar" src="Images/default-avatar.png" alt="Profile" class="w-12 h-12 rounded-full border-2 border-[#8E44AD] object-cover">
+            <div>
+              <p class="text-sm text-[#8E44AD]">Posting by</p>
+              <p id="poster-name" class="font-medium">Username</p>
+            </div>
+          </div>
+
+          <!-- Job Link Section -->
+          <div class="mb-6">
+            <label for="job-link" class="block text-sm font-medium text-[#8E44AD] mb-2">Job Link</label>
+            <div class="relative">
+              <input 
+                type="url" 
+                id="job-link"
+                name="job-link"
+                placeholder="https://"
+                required
+                class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+              >
+              <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#8E44AD]/50">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M13.828 10.172a4 4 0 00-5.656 0l-4 4a4 4 0 105.656 5.656l1.102-1.101m-.758-4.899a4 4 0 005.656 0l4-4a4 4 0 00-5.656-5.656l-1.1 1.1" />
+                </svg>
+              </div>
+            </div>
+            <p class="mt-1 text-xs text-gray-400">Paste the job posting link here</p>
+          </div>
+
+          <!-- Company Info Section -->
+          <div class="mb-6">
+            <label class="block text-sm font-medium text-[#8E44AD] mb-2">Company Information</label>
+            
+            <!-- Company Logo Upload -->
+            <div class="mb-4">
+              <label class="block text-sm font-medium text-white mb-2">Company Logo</label>
+              <div class="flex items-center gap-4">
+                <div class="w-16 h-16 rounded-lg bg-[#1E1E1E] border border-dashed border-[#8E44AD]/30 flex items-center justify-center overflow-hidden">
+                  <img id="company-logo-preview" src="" alt="Company Logo" class="hidden w-full h-full object-contain">
+                  <svg id="logo-placeholder" xmlns="http://www.w3.org/2000/svg" class="h-8 w-8 text-[#8E44AD]/50" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                    <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M4 16l4.586-4.586a2 2 0 012.828 0L16 16m-2-2l1.586-1.586a2 2 0 012.828 0L20 14m-6-6h.01M6 20h12a2 2 0 002-2V6a2 2 0 00-2-2H6a2 2 0 00-2 2v12a2 2 0 002 2z" />
+                  </svg>
+                </div>
+                <div class="flex-1">
+                  <input 
+                    type="file" 
+                    id="company-logo"
+                    name="company-logo"
+                    accept="image/*"
+                    class="hidden"
+                  >
+                  <button 
+                    type="button"
+                    onclick="document.getElementById('company-logo').click()"
+                    class="bg-[#8E44AD]/20 hover:bg-[#8E44AD]/30 text-white px-4 py-2 rounded-lg transition duration-200 text-sm"
+                  >
+                    Upload Logo
+                  </button>
+                  <p class="mt-1 text-xs text-gray-400">PNG, JPG (Max 2MB)</p>
+                </div>
+              </div>
+            </div>
+            
+            <!-- Company Name -->
+            <div class="mb-4">
+                <label for="company-name" class="block text-sm font-medium text-white mb-2">Company Name</label>
+                <input 
+                    type="text" 
+                    id="company-name"
+                    name="company-name"
+                    placeholder="Enter a Company Name."
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                >
+                <p class="mt-1 text-xs text-gray-400">Enter the company name (e.g. "Google")</p>
+                </div>
+
+                <!-- Job Title Section (updated) -->
+                <div class="mb-6">
+                <label for="job-title" class="block text-sm font-medium text-[#8E44AD] mb-2">Job Title</label>
+                <input 
+                    type="text" 
+                    id="job-title"
+                    name="job-title"
+                    placeholder="Enter a Job Title/ Designation."
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                >
+                <p class="mt-1 text-xs text-gray-400">Start with letters only (e.g. "Software Engineer")</p>
+                </div>
+
+                <!-- Skills Section (updated) -->
+                <div class="mb-6">
+                <label for="skills" class="block text-sm font-medium text-[#8E44AD] mb-2">Skills Required</label>
+                <input 
+                    type="text" 
+                    id="skills"
+                    name="skills"
+                    placeholder="Enter a Required Skills Needed..."
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                >
+                <p class="mt-1 text-xs text-gray-400">Comma separated, start each with letters (e.g. "JavaScript, Python")</p>
+                </div>
+
+                <!-- Experience Section (updated) -->
+                <div class="mb-6">
+                <label for="experience" class="block text-sm font-medium text-[#8E44AD] mb-2">Experience Needed</label>
+                <input 
+                    type="text" 
+                    id="experience"
+                    name="experience"
+                    placeholder="Experience Requires....."
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                >
+                <p class="mt-1 text-xs text-gray-400">Start with numbers (e.g. "3+ years", "5-7 years")</p>
+                </div>
+                
+                <!-- Location Section -->
+                <div class="mb-6">
+                <label for="location" class="block text-sm font-medium text-[#8E44AD] mb-2">Location</label>
+                <input 
+                    type="text" 
+                    id="location"
+                    name="location"
+                    placeholder="Enter the Location...."
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                >
+                <p class="mt-1 text-xs text-gray-400">Start with letters only (e.g. "Bangalore", "India")</p>
+                </div>
+
+                <!-- Work-Site Section -->
+                 <!-- Work-Site Section -->
+                <div class="mb-6">
+                  <label for="work-site-input" class="block text-sm font-medium text-[#8E44AD] mb-2">Work-Site</label>
+                  <div class="relative">
+                    <input 
+                      type="text" 
+                      id="work-site-input"
+                      name="work-site"
+                      placeholder="Select work-site options"
+                      readonly
+                      class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200 cursor-pointer"
+                    >
+                    <div class="absolute inset-y-0 right-0 flex items-center pr-3 pointer-events-none text-[#8E44AD]/50">
+                      <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+                      </svg>
+                    </div>
+                    <div id="work-site-dropdown" class="hidden absolute z-10 w-full mt-1 bg-[#2A2A2A] border border-[#8E44AD]/30 rounded-lg shadow-lg p-2">
+                      <button 
+                        type="button"
+                        id="clear-work-site"
+                        class="text-xs text-[#8E44AD] hover:text-white px-2 py-1 rounded transition duration-200"
+                      >
+                        Clear All
+                      </button>
+                      
+                      <div class="flex flex-wrap gap-2 mt-2">
+                        <div class="work-site-option-container">
+                          <input type="checkbox" id="onsite" value="On-site/Office" class="work-site-option">
+                          <label for="onsite" class="work-site-label">On-site</label>
+                        </div>
+
+                        <div class="work-site-option-container">
+                          <input type="checkbox" id="hybrid" value="Hybrid" class="work-site-option">
+                          <label for="hybrid" class="work-site-label">Hybrid</label>
+                        </div>
+
+                        <div class="work-site-option-container">
+                          <input type="checkbox" id="remote" value="Remote" class="work-site-option">
+                          <label for="remote" class="work-site-label">Remote</label>
+                        </div>
+                        
+                        <div class="work-site-option-container">
+                          <span class="walkin-icon">🚶‍♂️</span>
+                          <input type="checkbox" id="walkin" value="Walk-In" class="work-site-option">
+                          <label for="walkin" class="work-site-label">Walk-In</label>
+                        </div>
+                      </div>
+                    </div>
+                  </div>
+                  <p id="work-site-hint" class="mt-1 text-xs text-gray-400">Click to select work-site options</p>
+                </div>
+                
+                <!-- Job Description Section -->
+                <div class="mb-6">
+                  <label for="job-description" class="block text-sm font-medium text-[#8E44AD] mb-2">Job Description</label>
+                  <textarea 
+                    id="job-description"
+                    name="job-description"
+                    rows="8"
+                    placeholder="Enter the job description..."
+                    maxlength="2000"
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                  ></textarea>
+                  <p class="mt-1 text-xs text-gray-400">Enter detailed job description (max 2000 characters)</p>
+                  <div class="text-right text-xs text-gray-400 mt-1">
+                    <span id="description-counter">0</span>/2000 characters
+                  </div>
+                </div>
+
+                <div class="mb-6">
+                  <label for="last-date" class="block text-sm font-medium text-[#8E44AD] mb-2">Last Date To Apply</label>
+                  <input 
+                    type="text" 
+                    id="last-date"
+                    name="last-date"
+                    placeholder="Enter First and Last Date to Apply (e.g. '15-30 June 2023')"
+                    required
+                    class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-4 py-3 text-white focus:outline-none focus:ring-2 focus:ring-[#8E44AD] transition duration-200"
+                  >
+                  <p class="mt-1 text-xs text-gray-400">Enter date range or specific date (e.g. '15-30 June 2023' or 'Until 15 July 2023')</p>
+                </div>
+
+
+          <!-- Form Actions -->
+          <div class="flex justify-end gap-4 pt-4 border-t border-[#8E44AD]/20">
+            <button 
+              type="button"
+              onclick="window.location.href='job-link.html'"
+              class="px-6 py-2 rounded-lg border border-[#8E44AD] text-[#8E44AD] hover:bg-[#8E44AD]/10 transition duration-200"
+            >
+              Cancel
+            </button>
+            <button 
+              type="submit"
+              class="px-6 py-2 rounded-lg bg-[#8E44AD] hover:bg-[#8E44AD]/80 text-white transition duration-200"
+            >
+              Post Job
+            </button>
+          </div>
+        </form>
+      </div>
+    </div>
+  </main>
+
+  <script src="js/add-job-post.js"></script>
+</body>
+</html>

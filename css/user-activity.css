@@ -16,26 +16,143 @@ body {
 }
 
 /* Add these styles to user-activity.css */
-#activity-history tr:last-child {
-    border-bottom: none;
+.activity-history-container {
+    display: grid;
+    grid-template-columns: repeat(auto-fill, minmax(300px, 1fr));
+    gap: 1rem;
+    margin-top: 1.5rem;
 }
 
-#activity-history td {
-    padding: 12px 8px;
+.activity-card {
+    border-radius: 0.75rem;
+    padding: 1.25rem;
+    position: relative;
+    overflow: hidden;
+    transition: transform 0.2s ease;
 }
 
-#activity-history tr:hover {
-    background-color: rgba(142, 68, 173, 0.05);
+.activity-card:hover {
+    transform: translateY(-2px);
 }
 
-/* Add to user-activity.css */
-#activity-history {
-    width: 100%;
-    border-collapse: collapse;
+.activity-card::before {
+    content: '';
+    position: absolute;
+    top: 0;
+    left: 0;
+    width: 4px;
+    height: 100%;
 }
 
-#activity-history th {
-    text-align: left;
-    padding: 12px 8px;
+.activity-card.low-usage::before {
+    background-color: #10B981; /* Green */
+}
+
+.activity-card.moderate-usage::before {
+    background-color: #F59E0B; /* Orange */
+}
+
+.activity-card.high-usage::before {
+    background-color: #FBBF24; /* Yellow */
+}
+
+.activity-card.very-high-usage::before {
+    background-color: #EF4444; /* Red */
+}
+
+.activity-card.extreme-usage::before {
+    background-color: #B91C1C; /* Dark Red */
+}
+
+.activity-time {
+    font-size: 1.5rem;
     font-weight: 600;
+    margin-bottom: 0.5rem;
+}
+
+.activity-period {
+    color: #9CA3AF;
+    font-size: 0.875rem;
+}
+
+.activity-status {
+    display: inline-flex;
+    align-items: center;
+    padding: 0.25rem 0.75rem;
+    border-radius: 9999px;
+    font-size: 0.75rem;
+    font-weight: 500;
+    margin-top: 0.75rem;
+}
+
+.low-usage .activity-status {
+    background-color: rgba(16, 185, 129, 0.1);
+    color: #10B981;
+}
+
+.moderate-usage .activity-status {
+    background-color: rgba(245, 158, 11, 0.1);
+    color: #F59E0B;
+}
+
+.high-usage .activity-status {
+    background-color: rgba(251, 191, 36, 0.1);
+    color: #FBBF24;
+}
+
+.very-high-usage .activity-status {
+    background-color: rgba(239, 68, 68, 0.1);
+    color: #EF4444;
+}
+
+.extreme-usage .activity-status {
+    background-color: rgba(185, 28, 28, 0.1);
+    color: #B91C1C;
+}
+
+#activity-legend {
+    color: #ffffff;
+    font-family: 'Poppins', sans-serif;
+    display: flex;
+    justify-content: center;
+}
+
+.legend-item span {
+    display: inline-block;
+}
+
+.legend-square {
+    width: 12px;
+    height: 12px;
+    display: inline-block;
+}
+
+.refresh-button {
+    padding: 8px 16px;
+    background-color: #8E44AD;
+    color: white;
+    border: none;
+    border-radius: 4px;
+    cursor: pointer;
+    font-size: 14px;
+    transition: background-color 0.2s;
+}
+
+.refresh-button:hover {
+    background-color: #732d91;
+}
+
+.refresh-button:disabled {
+    background-color: #cccccc;
+    cursor: not-allowed;
+}
+
+.spinner {
+    display: inline-block;
+    animation: spin 1s linear infinite;
+}
+
+@keyframes spin {
+    from { transform: rotate(0deg); }
+    to { transform: rotate(360deg); }
 }

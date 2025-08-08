@@ -1,0 +1,275 @@
+<!DOCTYPE html>
+<html lang="en">
+<head>
+  <meta charset="UTF-8" />
+  <meta name="viewport" content="width=device-width, initial-scale=1.0"/>
+  <title>Job Links | Rejection</title>
+  <link rel="stylesheet" href="css/job-link.css" />
+  <link rel="icon" href="Images/reorganization.png" />
+  <script src="https://cdn.tailwindcss.com"></script>
+  <link href="https://fonts.googleapis.com/css2?family=Great+Vibes&family=Poppins:wght@400;600&display=swap" rel="stylesheet">
+  <script src="https://cdnjs.cloudflare.com/ajax/libs/crypto-js/4.1.1/crypto-js.min.js"></script>
+  
+</head>
+
+<body class="bg-[#1E1E1E] text-white min-h-screen flex flex-col font-[Poppins]">
+  <!-- Background header bar -->
+  <div class="fixed top-0 left-0 w-full h-16 bg-[#1E1E1E]/90 backdrop-blur-sm z-30 border-b border-[#8E44AD]/30">
+    <div class="flex items-center justify-between h-full px-6">
+      <!-- Left side - Back button and Brand name -->
+      <div class="flex items-center gap-4">
+        <a href="dashboard.html" class="text-[#8E44AD] hover:text-white transition duration-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M10 19l-7-7m0 0l7-7m-7 7h18" />
+          </svg>
+        </a>
+        <h1 class="text-4xl font-extrabold text-[#8E44AD] drop-shadow-md" style="font-family: 'Great Vibes', cursive;">
+          Rejection
+        </h1>
+      </div>
+      
+      <!-- Right side - Search and Profile -->
+      <div class="flex items-center gap-6">
+        <!-- Search Bar -->
+        <div class="relative">
+          <input 
+            type="text" 
+            placeholder="Search..." 
+            class="bg-[#2A2A2A] text-white pl-10 pr-4 py-2 rounded-full focus:outline-none focus:ring-2 focus:ring-[#8E44AD] w-64 transition-all duration-300"
+          >
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-[#8E44AD] absolute left-3 top-2.5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M21 21l-6-6m2-5a7 7 0 11-14 0 7 7 0 0114 0z" />
+          </svg>
+        </div>
+        
+        <!-- Profile Section -->
+        <div class="flex items-center gap-4">
+          <div class="relative group w-10 h-10">
+            <img id="profile-pic" src="Images/default-avatar.png" alt="Profile" class="w-full h-full rounded-full border-2 border-[#8E44AD] object-cover">
+          </div>
+          <a href="profile.html"
+            class="text-white font-semibold text-lg hover:underline hover:underline-offset-4 hover:decoration-[#8E44AD] transition duration-200 whitespace-nowrap pl-2">
+            Welcome, <span id="user-name">Guest</span>
+          </a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Horizontal container below header with navigation icons -->
+  <div class="w-full h-16 bg-[#1E1E1E] border-b border-[#8E44AD]/20 fixed top-16 left-0 right-0 z-20 flex items-center justify-center gap-6">
+    <!-- Friends Icon -->
+    <a href="friends.html" class="flex flex-col items-center justify-center p-2 transition duration-200 group hover:brightness-125">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 4.354a4 4 0 110 5.292M15 21H3v-1a6 6 0 0112 0v1zm0 0h6v-1a6 6 0 00-9-5.197M13 7a4 4 0 11-8 0 4 4 0 018 0z" />
+      </svg>
+      <span class="text-xs text-white group-hover:brightness-125">Friends</span>
+    </a>
+    
+    <!-- Messages Icon -->
+    <a href="#" class="flex flex-col items-center justify-center p-2 transition duration-200 group hover:brightness-125">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M8 12h.01M12 12h.01M16 12h.01M21 12c0 4.418-4.03 8-9 8a9.863 9.863 0 01-4.255-.949L3 20l1.395-3.72C3.512 15.042 3 13.574 3 12c0-4.418 4.03-8 9-8s9 3.582 9 8z" />
+      </svg>
+      <span class="text-xs text-white group-hover:brightness-125">Messages</span>
+    </a>
+
+    <!-- Groups Icon -->
+    <a href="#" class="flex flex-col items-center justify-center p-2 transition duration-200 group hover:brightness-125">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M17 20h5v-2a3 3 0 00-5.356-1.857M17 20H7m10 0v-2c0-.656-.126-1.283-.356-1.857M7 20H2v-2a3 3 0 015.356-1.857M7 20v-2c0-.656.126-1.283.356-1.857m0 0a5.002 5.002 0 019.288 0M15 7a3 3 0 11-6 0 3 3 0 016 0zm6 3a2 2 0 11-4 0 2 2 0 014 0zM7 10a2 2 0 11-4 0 2 2 0 014 0z" />
+      </svg>
+      <span class="text-xs text-white group-hover:brightness-125">Groups</span>
+    </a>
+
+    <!-- Notifications Icon -->
+    <a href="notifications.html" class="flex flex-col items-center justify-center p-2 transition duration-200 group hover:brightness-125">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M15 17h5l-1.405-1.405A2.032 2.032 0 0118 14.158V11a6.002 6.002 0 00-4-5.659V5a2 2 0 10-4 0v.341C7.67 6.165 6 8.388 6 11v3.159c0 .538-.214 1.055-.595 1.436L4 17h5m6 0v1a3 3 0 11-6 0v-1m6 0H9" />
+      </svg>
+      <span class="text-xs text-white group-hover:brightness-125">Notifications</span>
+    </a>
+
+    <!-- Courses Icon -->
+    <a href="#" class="flex flex-col items-center justify-center p-2 transition duration-200 group hover:brightness-125">
+      <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+        <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6.253v13m0-13C10.832 5.477 9.246 5 7.5 5S4.168 5.477 3 6.253v13C4.168 18.477 5.754 18 7.5 18s3.332.477 4.5 1.253m0-13C13.168 5.477 14.754 5 16.5 5c1.747 0 3.332.477 4.5 1.253v13C19.832 18.477 18.247 18 16.5 18c-1.746 0-3.332.477-4.5 1.253" />
+      </svg>
+      <span class="text-xs text-white group-hover:brightness-125">Courses</span>
+    </a>
+
+    <!-- User Profile Dropdown -->
+    <div class="relative">
+      <button id="profile-dropdown-btn" class="flex flex-col items-center justify-center p-2 transition duration-200 hover:brightness-125">
+        <div class="w-6 h-6 rounded-full overflow-hidden border border-[#8E44AD]">
+          <img id="nav-profile-pic" src="Images/default-avatar.png" alt="Profile" class="w-full h-full object-cover">
+        </div>
+        <span class="text-xs text-white">Its Me</span>
+      </button>
+      
+      <!-- Dropdown Menu -->
+      <div id="profile-dropdown" class="absolute right-0 mt-2 w-48 bg-[#1E1E1E] rounded-md shadow-lg z-50 border border-[#8E44AD]/30 hidden">
+        <div class="py-1">
+          <div class="px-4 py-2 text-sm text-[#8E44AD] font-semibold border-b border-[#8E44AD]/30">My Account</div>
+          <a href="profile.html" class="block px-4 py-2 text-sm text-white hover:bg-[#8E44AD]/20">View Profile</a>
+          <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-[#8E44AD]/20">Settings</a>
+          <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-[#8E44AD]/20">Privacy</a>
+          <a href="#" class="block px-4 py-2 text-sm text-white hover:bg-[#8E44AD]/20">Job Posting</a>
+          <a href="#" onclick="logout()" class="block px-4 py-2 text-sm text-white hover:bg-[#8E44AD]/20">Log Out</a>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- Third horizontal bar - Opaque with Add Job Post button -->
+ 
+    <div class="w-full h-16 bg-[#1E1E1E] border-b border-[#8E44AD]/20 fixed top-32 left-0 right-0 z-10 flex items-center justify-between px-6">
+      <!-- Left side - Filters -->
+      <div class="flex items-center gap-4">
+        <!-- Company Filter -->
+        <div class="relative group">
+          <button id="company-filter-btn" class="flex items-center gap-2 text-white px-3 py-2 rounded-lg hover:bg-[#8E44AD]/20 transition duration-200">
+            <span>Company</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="company-filter-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-[#2A2A2A] rounded-lg shadow-lg z-50 border border-[#8E44AD]/30 p-2">
+            <input type="text" id="company-search" placeholder="Search companies..." class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-3 py-2 text-white mb-2 focus:outline-none focus:ring-1 focus:ring-[#8E44AD]">
+            <div id="company-results" class="max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Job Title Filter -->
+        <div class="relative group">
+          <button id="jobtitle-filter-btn" class="flex items-center gap-2 text-white px-3 py-2 rounded-lg hover:bg-[#8E44AD]/20 transition duration-200">
+            <span>Job Title</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="jobtitle-filter-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-[#2A2A2A] rounded-lg shadow-lg z-50 border border-[#8E44AD]/30 p-2">
+            <input type="text" id="jobtitle-search" placeholder="Search job titles..." class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-3 py-2 text-white mb-2 focus:outline-none focus:ring-1 focus:ring-[#8E44AD]">
+            <div id="jobtitle-results" class="max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Skills Filter -->
+        <div class="relative group">
+          <button id="skills-filter-btn" class="flex items-center gap-2 text-white px-3 py-2 rounded-lg hover:bg-[#8E44AD]/20 transition duration-200">
+            <span>Skills</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="skills-filter-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-[#2A2A2A] rounded-lg shadow-lg z-50 border border-[#8E44AD]/30 p-2">
+            <input type="text" id="skills-search" placeholder="Search skills..." class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-3 py-2 text-white mb-2 focus:outline-none focus:ring-1 focus:ring-[#8E44AD]">
+            <div id="skills-results" class="max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Location Filter -->
+        <div class="relative group">
+          <button id="location-filter-btn" class="flex items-center gap-2 text-white px-3 py-2 rounded-lg hover:bg-[#8E44AD]/20 transition duration-200">
+            <span>Location</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="location-filter-dropdown" class="hidden absolute left-0 mt-2 w-64 bg-[#2A2A2A] rounded-lg shadow-lg z-50 border border-[#8E44AD]/30 p-2">
+            <input type="text" id="location-search" placeholder="Search locations..." class="w-full bg-[#1E1E1E] border border-[#8E44AD]/30 rounded-lg px-3 py-2 text-white mb-2 focus:outline-none focus:ring-1 focus:ring-[#8E44AD]">
+            <div id="location-results" class="max-h-60 overflow-y-auto"></div>
+          </div>
+        </div>
+
+        <!-- Posted Time Filter -->
+        <div class="relative group">
+          <button id="posted-filter-btn" class="flex items-center gap-2 text-white px-3 py-2 rounded-lg hover:bg-[#8E44AD]/20 transition duration-200">
+            <span>Posted</span>
+            <svg xmlns="http://www.w3.org/2000/svg" class="h-4 w-4" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+              <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 9l-7 7-7-7" />
+            </svg>
+          </button>
+          <div id="posted-filter-dropdown" class="hidden absolute left-0 mt-2 w-48 bg-[#2A2A2A] rounded-lg shadow-lg z-50 border border-[#8E44AD]/30 p-2">
+            <div class="space-y-1">
+              <button class="w-full text-left px-3 py-2 text-sm text-white hover:bg-[#8E44AD]/20 rounded" data-time="day">Last 24 hours</button>
+              <button class="w-full text-left px-3 py-2 text-sm text-white hover:bg-[#8E44AD]/20 rounded" data-time="week">Last week</button>
+              <button class="w-full text-left px-3 py-2 text-sm text-white hover:bg-[#8E44AD]/20 rounded" data-time="month">Last month</button>
+              <button class="w-full text-left px-3 py-2 text-sm text-white hover:bg-[#8E44AD]/20 rounded" data-time="year">Last year</button>
+            </div>
+          </div>
+        </div>
+      </div>
+
+       <div class="flex items-center gap-4">
+        <button id="clear-filters-btn" class="text-[#8E44AD] hover:text-white flex items-center gap-1 transition duration-200">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M19 7l-.867 12.142A2 2 0 0116.138 21H7.862a2 2 0 01-1.995-1.858L5 7m5 4v6m4-6v6m1-10V4a1 1 0 00-1-1h-4a1 1 0 00-1 1v3M4 7h16" />
+          </svg>
+          <span>Clear Filters</span>
+        </button>
+        <a href="add-job-post.html" class="text-white font-semibold py-2 px-4 rounded-full flex items-center gap-2 transition duration-200 hover:bg-[#8E44AD]/20">
+          <svg xmlns="http://www.w3.org/2000/svg" class="h-5 w-5 text-white" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+            <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M12 6v6m0 0v6m0-6h6m-6 0H6" />
+          </svg>
+          <span>Add Job Post</span>
+        </a>
+      </div>
+    </div>
+
+  <!-- Main content area -->
+  <main class="flex-1 pt-48">
+    <div class="p-6">
+      <div id="job-posts-container" class="grid grid-cols-1 md:grid-cols-2 lg:grid-cols-3 gap-6"></div>
+        <!-- Job posts will be loaded here as cards -->
+      </div>
+      
+      <!-- Infinite scroll loading indicator -->
+      <div id="loading-indicator" class="hidden">
+        <div class="spinner">
+          <svg class="animate-spin h-8 w-8 text-purple-500 mx-auto" xmlns="http://www.w3.org/2000/svg" fill="none" viewBox="0 0 24 24">
+            <circle class="opacity-25" cx="12" cy="12" r="10" stroke="currentColor" stroke-width="4"></circle>
+            <path class="opacity-75" fill="currentColor" d="M4 12a8 8 0 018-8V0C5.373 0 0 5.373 0 12h4zm2 5.291A7.962 7.962 0 014 12H0c0 3.042 1.135 5.824 3 7.938l3-2.647z"></path>
+          </svg>
+          <p class="mt-2 text-gray-400">Loading more jobs...</p>
+        </div>
+      </div>
+      
+      <!-- No jobs message (hidden by default) -->
+      <div id="no-jobs-message" class="text-center py-10 hidden">
+        <p class="text-[#8E44AD]">Loading job posts...</p>
+      </div>
+    </div>
+  </main>
+
+  <div id="job-modal" class="fixed inset-0 z-50 hidden overflow-y-auto">
+      <div class="flex items-center justify-center min-h-screen pt-4 px-4 pb-20 text-center sm:block sm:p-0">
+        <!-- Background overlay -->
+        <div class="fixed inset-0 transition-opacity" aria-hidden="true">
+          <div class="absolute inset-0 bg-black opacity-75"></div>
+        </div>
+        
+        <!-- Modal content -->
+        <div class="inline-block align-bottom bg-[#2A2A2A] rounded-lg text-left overflow-hidden shadow-xl transform transition-all sm:my-8 sm:align-middle sm:max-w-3xl sm:w-full">
+          <div class="px-6 py-4 bg-[#8E44AD]/10 border-b border-[#8E44AD]/30">
+            <div class="flex justify-between items-center">
+              <h3 class="text-xl font-semibold text-white" id="modal-job-title"></h3>
+              <button id="close-modal" class="text-[#8E44AD] hover:text-white">
+                <svg xmlns="http://www.w3.org/2000/svg" class="h-6 w-6" fill="none" viewBox="0 0 24 24" stroke="currentColor">
+                  <path stroke-linecap="round" stroke-linejoin="round" stroke-width="2" d="M6 18L18 6M6 6l12 12" />
+                </svg>
+              </button>
+            </div>
+          </div>
+          
+          <div class="px-6 py-4">
+            <!-- Job details will be populated here by JavaScript -->
+            <div id="modal-job-content"></div>
+          </div>
+        </div>
+      </div>
+    </div>
+
+    <script src="js/job-link.js"></script>
+  </body>
+</html>

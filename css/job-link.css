@@ -1,0 +1,293 @@
+/* Additional styling for job-links page if needed */
+main {
+  transition: all 0.3s ease;
+}
+
+/* Rotated text styling */
+.rotate-90 {
+  transform: rotate(90deg);
+  transform-origin: center;
+}
+
+/* job-link.css - Updated styles */
+#job-posts-container {
+  display: grid;
+  grid-template-columns: repeat(auto-fill, minmax(350px, 1fr));
+  gap: 1.5rem;
+  padding: 1rem;
+  max-width: 1200px; 
+  margin: 0 auto; 
+}
+
+.job-post-card {
+  background: #2A2A2A;
+  border-radius: 12px;
+  overflow: hidden;
+  border: 1px solid #3A3A3A;
+  transition: all 0.3s ease;
+  display: flex;
+  flex-direction: column;
+  height: 100%;
+}
+
+.job-post-card:hover {
+  transform: translateY(-5px);
+  box-shadow: 0 10px 20px rgba(0, 0, 0, 0.2);
+  border-color: #8E44AD;
+}
+
+.job-post-content {
+  padding: 1.5rem;
+  flex-grow: 1;
+  display: flex;
+  flex-direction: column;
+}
+
+.job-header {
+  display: flex;
+  gap: 1rem;
+  margin-bottom: 1.25rem;
+  align-items: flex-start;
+}
+
+.company-logo {
+  width: 60px;
+  height: 60px;
+  border-radius: 8px;
+  object-fit: contain;
+  background: #1E1E1E;
+  padding: 8px;
+  border: 1px solid #3A3A3A;
+}
+
+.job-title {
+  font-size: 1.25rem;
+  font-weight: 600;
+  margin-bottom: 0.25rem;
+  color: white;
+}
+
+.company-name {
+  color: #8E44AD;
+  font-size: 0.95rem;
+  font-weight: 500;
+}
+
+.job-details {
+  margin-bottom: 1.25rem;
+}
+
+.detail-row {
+  display: flex;
+  justify-content: space-between;
+  margin-bottom: 0.5rem;
+}
+
+.detail-label {
+  color: #A0A0A0;
+  font-size: 0.85rem;
+}
+
+.detail-value {
+  color: white;
+  font-size: 0.9rem;
+  text-align: right;
+}
+
+.skills-container {
+  margin-top: auto;
+  margin-bottom: 1.5rem;
+}
+
+.skills-title {
+  color: #A0A0A0;
+  font-size: 0.85rem;
+  margin-bottom: 0.5rem;
+}
+
+.skill-tag {
+  display: inline-block;
+  background: rgba(142, 68, 173, 0.2);
+  color: #D0A0E0;
+  padding: 0.35rem 0.75rem;
+  border-radius: 20px;
+  font-size: 0.8rem;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+.job-footer {
+  background: #1E1E1E;
+  padding: 0.75rem 1.5rem;
+  display: flex;
+  justify-content: space-between;
+  align-items: center;
+  border-top: 1px solid #3A3A3A;
+}
+
+.posted-by {
+  display: flex;
+  align-items: center;
+  gap: 0.5rem;
+}
+
+.posted-by-avatar {
+  width: 28px;
+  height: 28px;
+  border-radius: 50%;
+  border: 1px solid #8E44AD;
+  object-fit: cover;
+}
+
+.posted-by-name {
+  font-size: 0.85rem;
+  color: #A0A0A0;
+}
+
+.post-date {
+  font-size: 0.8rem;
+  color: #666;
+}
+
+.apply-button {
+  background: #8E44AD;
+  color: white;
+  padding: 0.5rem 1rem;
+  border-radius: 6px;
+  font-size: 0.9rem;
+  font-weight: 500;
+  transition: all 0.2s ease;
+  text-align: center;
+  display: block;
+  width: 100%;
+  margin-top: 1rem;
+}
+
+.apply-button:hover {
+  background: #9B59B6;
+  transform: translateY(-1px);
+}
+
+.delete-job-btn {
+  background: none;
+  border: none;
+  color: #FF6B6B;
+  font-size: 0.8rem;
+  cursor: pointer;
+  padding: 0.25rem 0.5rem;
+  border-radius: 4px;
+  transition: all 0.2s ease;
+}
+
+.delete-job-btn:hover {
+  background: rgba(255, 107, 107, 0.1);
+}
+
+#loading-indicator {
+  grid-column: 1 / -1;
+  text-align: center;
+  padding: 2rem;
+  color: #8E44AD;
+}
+
+/* Responsive adjustments */
+@media (max-width: 768px) {
+  #job-posts-container {
+    grid-template-columns: 1fr;
+  }
+  
+  .job-post-card {
+    max-width: 100%;
+  }
+}
+
+ .job-description-text {
+      display: -webkit-box;
+      -webkit-line-clamp:3;
+      -webkit-box-orient: vertical;
+      overflow: hidden;
+      text-overflow: ellipsis;
+    }
+
+    /* Job Modal Styles */
+#job-modal {
+  transition: opacity 0.3s ease;
+}
+
+#job-modal .company-logo {
+  max-width: 100%;
+  height: auto;
+}
+
+.skill-tag {
+  display: inline-block;
+  margin-right: 0.5rem;
+  margin-bottom: 0.5rem;
+}
+
+/* Modal animation */
+@keyframes modalFadeIn {
+  from { opacity: 0; }
+  to { opacity: 1; }
+}
+
+#job-modal {
+  animation: modalFadeIn 0.3s ease-out;
+}
+
+/* Filter Dropdown Styles */
+.filter-dropdown {
+  transition: all 0.2s ease;
+}
+
+.filter-option {
+  transition: background-color 0.2s ease;
+}
+
+.filter-option:hover {
+  background-color: rgba(142, 68, 173, 0.1);
+}
+
+.company-item {
+  display: flex;
+  align-items: center;
+  padding: 8px;
+  cursor: pointer;
+  border-radius: 4px;
+}
+
+.company-item:hover {
+  background-color: rgba(142, 68, 173, 0.1);
+}
+
+.company-logo-small {
+  width: 24px;
+  height: 24px;
+  border-radius: 4px;
+  margin-right: 8px;
+  object-fit: contain;
+}
+
+/* Scrollbar styling */
+#company-results::-webkit-scrollbar,
+#jobtitle-results::-webkit-scrollbar,
+#skills-results::-webkit-scrollbar,
+#location-results::-webkit-scrollbar {
+  width: 6px;
+}
+
+#company-results::-webkit-scrollbar-track,
+#jobtitle-results::-webkit-scrollbar-track,
+#skills-results::-webkit-scrollbar-track,
+#location-results::-webkit-scrollbar-track {
+  background: #1E1E1E;
+  border-radius: 3px;
+}
+
+#company-results::-webkit-scrollbar-thumb,
+#jobtitle-results::-webkit-scrollbar-thumb,
+#skills-results::-webkit-scrollbar-thumb,
+#location-results::-webkit-scrollbar-thumb {
+  background: #8E44AD;
+  border-radius: 3px;
+}

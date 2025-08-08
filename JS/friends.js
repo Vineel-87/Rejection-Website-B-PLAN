@@ -2,7 +2,10 @@ const API_BASE_URL = 'http://localhost:5000';
 
 let birthdayInterval = null;  // Add this line
 let allFriendBirthdays = [];
-let visibleBirthdays = [];  // Also move this here for better organization
+let visibleBirthdays = []; 
+let currentSessionToken = null;
+let activityUpdateInterval = null;
+ // Also move this here for better organization
 
 
 document.addEventListener("DOMContentLoaded", async () => {
@@ -38,6 +41,21 @@ document.addEventListener("DOMContentLoaded", async () => {
     updateProfileElements(null);
   }
 });
+
+function calculateNextBirthday(dob) {
+  const now = new Date();
+  const currentYear = now.getFullYear();
+  const nextBirthday = new Date(dob);
+  nextBirthday.setFullYear(currentYear);
+  
+  // If birthday already passed this year, set to next year
+  if (nextBirthday < now) {
+    nextBirthday.setFullYear(currentYear + 1);
+  }
+  
+  return nextBirthday;
+}
+
 
 async function loadCurrentUserProfile(token) {
   try {
@@ -329,7 +347,9 @@ function setupTabs() {
     favorites: document.getElementById('favorites-tab'),
     suggestions: document.getElementById('suggestions-tab'),
     bookmarks: document.getElementById('bookmarks-tab'),
-    birthdays: document.getElementById('birthdays-tab') // Add this line
+    birthdays: document.getElementById('birthdays-tab'),
+    profileViews: document.getElementById('profile-views-tab'),
+    activity: document.getElementById('activity-tab')// Add this line
   };
 
   const contents = {
@@ -338,7 +358,9 @@ function setupTabs() {
     favorites: document.getElementById('favorites-content'),
     suggestions: document.getElementById('suggestions-content'),
     bookmarks: document.getElementById('bookmarks-content'),
-    birthdays: document.getElementById('birthdays-content') // Add this line
+    birthdays: document.getElementById('birthdays-content'),
+    profileViews: document.getElementById('profile-views-content'),
+    activity: document.getElementById('activity-content')// Add this line
   };
 
   // Show connected tab by default
@@ -371,7 +393,11 @@ function setupTabs() {
           await loadBookmarks(token);
         } else if (tabName === 'birthdays') {  // Add this block
           await loadBirthdays(token);
-        }
+        } else if (tabName === 'profileViews') {
+          await loadProfileViews(token); 
+        } else if (tabName === 'activity') {
+          await loadActivityData(token);
+        }         
       });
     }
   });
@@ -810,11 +836,35 @@ async function loadBirthdays(token) {
     
     const friends = await friendsResponse.json();
     
-    // Now get profile data for each friend to get their DOB
+    // Now process birthdays
     allFriendBirthdays = [];
+    const processedIds = new Set(); // Track processed user IDs to avoid duplicates
     
     for (const friend of friends) {
       try {
+        // Skip if we've already processed this friend
+        if (processedIds.has(friend.id)) {
+          continue;
+        }
+        processedIds.add(friend.id);
+
+        // If friend object already has dob (from the friends endpoint), use that
+        if (friend.dob) {
+          const dob = new Date(friend.dob);
+          if (isNaN(dob.getTime())) continue;
+          
+          allFriendBirthdays.push({
+            id: friend.id,
+            email: friend.email,
+            name: friend.name,
+            avatar: getProfileImageUrl(friend),
+            dob: friend.dob,
+            originalDob: dob
+          });
+          continue;
+        }
+
+        // Otherwise fetch profile
         const profileResponse = await fetch(`${API_BASE_URL}/api/user/by-email/${encodeURIComponent(friend.email)}`, {
           headers: {
             'Authorization': `Bearer ${token}`
@@ -834,28 +884,28 @@ async function loadBirthdays(token) {
           id: profile.id,
           email: profile.email,
           name: profile.name,
-          avatar: profile.avatar ? 
-            `${API_BASE_URL}${profile.avatar}?t=${Date.now()}` : 
-            `https://ui-avatars.com/api/?name=${encodeURIComponent(profile.name || profile.email.split('@')[0])}&background=random`,
+          avatar: getProfileImageUrl(profile),
           dob: profile.dob,
-          originalDob: new Date(profile.dob)
+          originalDob: dob
         });
       } catch (error) {
         console.error('Error processing friend:', friend, error);
       }
     }
-    visibleBirthdays = allFriendBirthdays; 
+    
+    visibleBirthdays = [...allFriendBirthdays]; // Create a copy for filtering
+    
     // Start the countdown timer
     startBirthdayCountdown();
     
-    // Setup month filter - this is the fixed part
+    // Setup month filter
     const monthFilter = document.getElementById('birthday-month-filter');
     if (monthFilter) {
       monthFilter.addEventListener('change', function() {
         const selectedMonth = this.value === 'all' ? null : parseInt(this.value);
         
         if (selectedMonth === null) {
-          visibleBirthdays = allFriendBirthdays;
+          visibleBirthdays = [...allFriendBirthdays];
         } else {
           visibleBirthdays = allFriendBirthdays.filter(bday => {
             const dob = new Date(bday.dob);
@@ -864,7 +914,6 @@ async function loadBirthdays(token) {
         }
         
         displayBirthdaysWithCountdown(visibleBirthdays);
-
       });
     }
     
@@ -973,6 +1022,381 @@ function displayBirthdaysWithCountdown(birthdays) {
   
   container.innerHTML = html;
 }
+
+async function loadProfileViews(token) {
+  try {
+    const response = await fetch(`${API_BASE_URL}/api/user/profile-views`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    if (!response.ok) {
+      throw new Error(`HTTP error! status: ${response.status}`);
+    }
+
+    const profileViews = await response.json();
+    displayProfileViews(profileViews);
+  } catch (error) {
+    console.error("Error loading profile views:", error);
+    showError("Failed to load profile views");
+  }
+}
+
+// Update the displayProfileViews function
+function displayProfileViews(views) {
+  const viewsList = document.getElementById('profile-views-list');
+  if (!viewsList) return;
+
+  viewsList.innerHTML = '';
+
+  if (views.length === 0) {
+    viewsList.innerHTML = `
+      <div class="text-center py-8">
+        <p class="text-[#E6E6FA]">No one has viewed your profile yet.</p>
+      </div>
+    `;
+    return;
+  }
+
+  views.forEach(view => {
+    const viewCard = document.createElement('div');
+    viewCard.className = 'bg-[#1E1E1E] p-4 rounded-lg border border-[#8E44AD]/30 transition duration-300';
+    
+    // Calculate time since last view
+    const lastViewed = new Date(view.last_viewed);
+    const now = new Date();
+    const diffInMinutes = Math.floor((now - lastViewed) / (1000 * 60));
+    const timeText = diffInMinutes < 1 ? 'just now' : 
+                    diffInMinutes < 60 ? `${diffInMinutes} minute${diffInMinutes === 1 ? '' : 's'} ago` :
+                    Math.floor(diffInMinutes / 60) < 24 ? `${Math.floor(diffInMinutes / 60)} hour${Math.floor(diffInMinutes / 60) === 1 ? '' : 's'} ago` :
+                    `${Math.floor(diffInMinutes / (60 * 24))} day${Math.floor(diffInMinutes / (60 * 24)) === 1 ? '' : 's'} ago`;
+
+    // Get next birthday if available
+    let birthdayInfo = '';
+    if (view.dob) {
+      const dob = new Date(view.dob);
+      const nextBirthday = calculateNextBirthday(dob);
+      const daysUntilBirthday = Math.floor((nextBirthday - now) / (1000 * 60 * 60 * 24));
+      
+      birthdayInfo = `
+        <div class="mt-2 text-sm text-[#8E44AD]">
+          Birthday: ${dob.toLocaleDateString('en-US', { month: 'long', day: 'numeric' })}
+          ${daysUntilBirthday <= 7 ? `(in ${daysUntilBirthday} day${daysUntilBirthday === 1 ? '' : 's'})` : ''}
+        </div>
+      `;
+    }
+
+    viewCard.innerHTML = `
+      <div class="flex items-start gap-4">
+        <img src="${getProfileImageUrl(view)}" 
+             class="w-16 h-16 rounded-full object-cover border-2 border-[#8E44AD]"
+             onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(view.name || 'User')}&background=random'">
+        <div class="flex-1 min-w-0">
+          <div class="flex justify-between items-start">
+            <h4 class="font-bold text-[#E6E6FA] truncate">${view.name || view.email.split('@')[0]}</h4>
+            <span class="text-xs text-gray-400">Viewed ${timeText}</span>
+          </div>
+          ${birthdayInfo}
+          <p class="text-sm text-[#E6E6FA] mt-2 whitespace-pre-line">${view.bio || 'No bio yet'}</p>
+          <div class="mt-3 flex gap-2">
+            ${view.view_count > 1 ? `
+              <span class="text-xs text-gray-400">Viewed your profile ${view.view_count} times</span>
+            ` : ''}
+          </div>
+          <div class="mt-3 flex gap-2">
+            ${view.is_friend ? `
+              <button class="message-btn bg-gradient-to-r from-[#1E1E1E] to-[#8E44AD] hover:from-[#8E44AD] hover:to-[#1E1E1E] text-[#E6E6FA] px-3 py-1 rounded text-sm transition shadow-lg" data-email="${view.email}">
+                Message
+              </button>
+            ` : view.request_sent ? `
+              <button class="request-sent-btn bg-[#1E1E1E] text-[#E6E6FA] px-3 py-1 rounded text-sm transition shadow-lg border border-[#8E44AD]/30" disabled>
+                Request Sent
+              </button>
+            ` : `
+              <button class="add-friend-btn bg-gradient-to-r from-[#1E1E1E] to-[#8E44AD] hover:from-[#8E44AD] hover:to-[#1E1E1E] text-[#E6E6FA] px-3 py-1 rounded text-sm transition shadow-lg" data-email="${view.email}">
+                Add Friend
+              </button>
+            `}
+          </div>
+        </div>
+      </div>
+    `;
+    viewsList.appendChild(viewCard);
+  });
+
+  // Add event listeners to buttons
+  document.querySelectorAll('.add-friend-btn').forEach(button => {
+    button.addEventListener('click', async (e) => {
+      const friendEmail = e.target.getAttribute('data-email');
+      try {
+        const token = localStorage.getItem("token");
+        await fetch(`${API_BASE_URL}/api/user/friends`, {
+          method: 'POST',
+          headers: {
+            'Authorization': `Bearer ${token}`,
+            'Content-Type': 'application/json'
+          },
+          body: JSON.stringify({ friendEmail })
+        });
+        
+        e.target.textContent = "Request Sent";
+        e.target.classList.remove('bg-gradient-to-r', 'from-[#1E1E1E]', 'to-[#8E44AD]', 'hover:from-[#8E44AD]', 'hover:to-[#1E1E1E]');
+        e.target.classList.add('bg-[#1E1E1E]', 'cursor-default');
+        showAlert("Friend request sent", "success");
+      } catch (error) {
+        console.error("Error sending friend request:", error);
+        showError("Failed to send friend request");
+      }
+    });
+  });
+
+  document.querySelectorAll('.message-btn').forEach(button => {
+    button.addEventListener('click', (e) => {
+      const friendEmail = e.target.getAttribute('data-email');
+      showAlert(`Messaging ${friendEmail}`, "info");
+    });
+  });
+}
+
+
+async function loadActivityData(token) {
+  try {
+    // First get friends list
+    const friendsResponse = await fetch(`${API_BASE_URL}/api/user/friends`, {
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+    
+    if (!friendsResponse.ok) {
+      throw new Error('Failed to fetch friends list');
+    }
+    
+    const friends = await friendsResponse.json();
+    
+    // Get activity data for each friend
+    const activityPromises = friends.map(async friend => {
+      try {
+        const activityResponse = await fetch(`${API_BASE_URL}/api/user/${friend.id}/activity`, {
+          headers: {
+            'Authorization': `Bearer ${token}`
+          }
+        });
+        
+        if (!activityResponse.ok) {
+          return {
+            ...friend,
+            activity: {
+              last_active: new Date().toISOString(),
+              duration_seconds: 0,
+              is_online: false
+            }
+          };
+        }
+        
+        const activityData = await activityResponse.json();
+        return {
+          ...friend,
+          activity: activityData
+        };
+      } catch (error) {
+        console.error('Error fetching activity for friend:', friend.id, error);
+        return {
+          ...friend,
+          activity: {
+            last_active: new Date().toISOString(),
+            duration_seconds: 0,
+            is_online: false
+          }
+        };
+      }
+    });
+    
+    const friendsWithActivity = await Promise.all(activityPromises);
+    displayActivityData(friendsWithActivity);
+  } catch (error) {
+    console.error('Error loading activity data:', error);
+    showError('Failed to load activity data');
+    document.getElementById('activity-list').innerHTML = `
+      <div class="text-center py-8">
+        <p class="text-[#E6E6FA]">Failed to load activity data. Please try again later.</p>
+      </div>
+    `;
+  }
+}
+
+function displayActivityData(friendsWithActivity) {
+  const container = document.getElementById('activity-list');
+  
+  if (!friendsWithActivity || friendsWithActivity.length === 0) {
+    container.innerHTML = `
+      <div class="text-center py-8">
+        <p class="text-[#E6E6FA]">No activity data available for your connections</p>
+      </div>
+    `;
+    return;
+  }
+  
+  // Sort by most recent activity first
+  friendsWithActivity.sort((a, b) => {
+    return new Date(b.activity.last_active) - new Date(a.activity.last_active);
+  });
+  
+  let html = '';
+  const now = new Date();
+  
+  friendsWithActivity.forEach(friend => {
+    const lastActive = new Date(friend.activity.last_active);
+    const diffInSeconds = Math.floor((now - lastActive) / 1000);
+    const diffInMinutes = Math.floor(diffInSeconds / 60);
+    const diffInHours = Math.floor(diffInMinutes / 60);
+    const diffInDays = Math.floor(diffInHours / 24);
+    
+    let activityText = '';
+    const isActive = friend.activity.is_online;
+    
+    if (isActive) {
+      activityText = 'Active now';
+    } else if (diffInMinutes < 1) {
+      activityText = 'Just now';
+    } else if (diffInMinutes < 60) {
+      activityText = `${diffInMinutes} minute${diffInMinutes === 1 ? '' : 's'} ago`;
+    } else if (diffInHours < 24) {
+      activityText = `${diffInHours} hour${diffInHours === 1 ? '' : 's'} ago`;
+    } else if (diffInDays < 7) {
+      activityText = `${diffInDays} day${diffInDays === 1 ? '' : 's'} ago`;
+    } else {
+      activityText = lastActive.toLocaleDateString('en-US', {
+        month: 'short',
+        day: 'numeric',
+        year: 'numeric'
+      });
+    }
+    
+    html += `
+      <div class="bg-[#1E1E1E] p-4 rounded-lg border ${isActive ? 'border-[#8E44AD]' : 'border-[#8E44AD]/30'} transition duration-300">
+        <div class="flex items-start gap-4">
+          <img src="${getProfileImageUrl(friend)}" 
+               class="w-16 h-16 rounded-full object-cover border-2 ${isActive ? 'border-[#8E44AD]' : 'border-[#8E44AD]/30'}"
+               onerror="this.src='https://ui-avatars.com/api/?name=${encodeURIComponent(friend.name || 'User')}&background=random'">
+          <div class="flex-1 min-w-0">
+            <div class="flex justify-between items-start">
+              <h4 class="font-bold text-[#E6E6FA] truncate">${friend.name || friend.email.split('@')[0]}</h4>
+              <span class="text-xs ${isActive ? 'text-[#8E44AD] font-bold' : 'text-gray-400'}">
+                ${activityText}
+                ${isActive ? '<span class="ml-1 inline-block w-2 h-2 bg-green-500 rounded-full animate-pulse"></span>' : ''}
+              </span>
+            </div>
+            <p class="text-sm text-[#E6E6FA] mt-2 whitespace-pre-line">${friend.bio || 'No bio yet'}</p>
+            <div class="mt-3 flex gap-2">
+              <button class="message-btn bg-gradient-to-r from-[#1E1E1E] to-[#8E44AD] hover:from-[#8E44AD] hover:to-[#1E1E1E] text-[#E6E6FA] px-3 py-1 rounded text-sm transition shadow-lg" data-email="${friend.email}">
+                Message
+              </button>
+            </div>
+          </div>
+        </div>
+      </div>
+    `;
+  });
+  
+  container.innerHTML = html;
+  
+  // Add event listeners to message buttons
+  document.querySelectorAll('.message-btn').forEach(button => {
+    button.addEventListener('click', (e) => {
+      const friendEmail = e.target.getAttribute('data-email');
+      showAlert(`Messaging ${friendEmail}`, "info");
+    });
+  });
+}
+
+
+// Update the updateUserActivity function
+async function updateUserActivity(token) {
+  try {
+    await fetch(`${API_BASE_URL}/api/user/update-activity`, {
+      method: 'POST',
+      headers: {
+        'Authorization': `Bearer ${token}`
+      }
+    });
+  } catch (error) {
+    console.error("Error updating activity:", error);
+  }
+}
+
+document.addEventListener("DOMContentLoaded", async () => {
+  try {
+    const token = localStorage.getItem("token");
+    if (!token) {
+      redirectToLogin();
+      return;
+    }
+
+    // Start session tracking (but don't fail if it doesn't work)
+    try {
+      const loginResponse = await fetch(`${API_BASE_URL}/api/user/track-login`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+      
+      if (loginResponse.ok) {
+        const loginData = await loginResponse.json();
+        currentSessionToken = loginData.session_token;
+      }
+    } catch (error) {
+      console.error("Session tracking error (non-fatal):", error);
+    }
+
+    // Start periodic activity updates (every 2 minutes)
+    await updateUserActivity(token);
+    activityUpdateInterval = setInterval(() => updateUserActivity(token), 120000);
+
+    // Load initial data
+    const currentProfile = await loadCurrentUserProfile(token);
+    updateProfileElements(currentProfile);
+    
+    await loadFriendsList(token);
+    await loadFriendRequests(token);
+    
+    setupTabs();
+    setupSearch();
+    setupProfileEdit();
+
+  } catch (error) {
+    console.error("Initialization error:", error);
+    showError("Failed to initialize friends page");
+    updateProfileElements(null);
+  }
+});
+
+// Add cleanup when leaving the page
+window.addEventListener('beforeunload', async () => {
+  const token = localStorage.getItem("token");
+  
+  // Clear the interval
+  if (activityUpdateInterval) {
+    clearInterval(activityUpdateInterval);
+  }
+  
+  // Track logout if we have a token
+  if (token) {
+    try {
+      await fetch(`${API_BASE_URL}/api/user/track-logout`, {
+        method: 'POST',
+        headers: {
+          'Authorization': `Bearer ${token}`
+        }
+      });
+    } catch (error) {
+      console.error("Error tracking logout:", error);
+    }
+  }
+});
+
 
 function setupProfileEdit() {
   const fileInput = document.getElementById('edit-upload');
